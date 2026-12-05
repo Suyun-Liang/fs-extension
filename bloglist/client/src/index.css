@@ -1,0 +1,26 @@
+.success {
+  color: green;
+  background: lightgrey;
+  font-size: 16px;
+  border-style: solid;
+  border-radius: 5px;
+  padding: 4px;
+  margin-bottom: 5px;
+}
+
+.error {
+  color: red;
+  background: lightgrey;
+  font-size: 16px;
+  border-style: solid;
+  border-radius: 5px;
+  padding: 4px;
+  margin-bottom: 5px;
+}
+
+.blogContainer {
+  border: 1.5px solid black;
+  padding-top: 10px;
+  padding-left: 2px;
+  margin-bottom: 5px;
+}
