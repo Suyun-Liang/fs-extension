@@ -9,6 +9,7 @@ import { Link, Route, Routes, useNavigate } from "react-router-dom";
 import Blog from "./components/Blog";
 import { Container } from "@mui/material";
 import NavBar from "./components/NavBar";
+import ErrorBoundary from "./components/ErrorBoundry";
 
 function App() {
   const [blogs, setBlogs] = useState([]);
@@ -132,48 +133,50 @@ function App() {
   return (
     <div>
       <NavBar user={user} onLogout={handleLogout} />
-      <Notification notification={notification} />
-      <Container disableGutters maxWidth="lg" sx={{ mt: 3 }}>
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <div>
-                <h2>blogs</h2>
-                <Blogs blogs={sortedBlogs} />
-              </div>
-            }
-          />
-          <Route
-            path="/login"
-            element={
-              <div>
-                <h2>Log in to application</h2>
-                <LoginForm onLogin={handleLogin} />
-              </div>
-            }
-          />
-          <Route
-            path="/blogs/:id"
-            element={
-              <Blog
-                onToggleLike={handleToggleLike}
-                currentUserId={user?.id}
-                onDeleteBlog={handleDeleteBlog}
-              />
-            }
-          />
-          <Route
-            path="/create"
-            element={
-              <div>
-                <h2>create new</h2>
-                <BlogForm onCreateBlog={handleCreateBlog} />
-              </div>
-            }
-          />
-        </Routes>
-      </Container>
+      <ErrorBoundary>
+        <Notification notification={notification} />
+        <Container disableGutters maxWidth="lg" sx={{ mt: 3 }}>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <div>
+                  <h2>blogs</h2>
+                  <Blogs blogs={sortedBlogs} />
+                </div>
+              }
+            />
+            <Route
+              path="/login"
+              element={
+                <div>
+                  <h2>Log in to application</h2>
+                  <LoginForm onLogin={handleLogin} />
+                </div>
+              }
+            />
+            <Route
+              path="/blogs/:id"
+              element={
+                <Blog
+                  onToggleLike={handleToggleLike}
+                  currentUserId={user?.id}
+                  onDeleteBlog={handleDeleteBlog}
+                />
+              }
+            />
+            <Route
+              path="/create"
+              element={
+                <div>
+                  <h2>create new</h2>
+                  <BlogForm onCreateBlog={handleCreateBlog} />
+                </div>
+              }
+            />
+          </Routes>
+        </Container>
+      </ErrorBoundary>
     </div>
   );
 }

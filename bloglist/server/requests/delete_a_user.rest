@@ -1,1 +1,1 @@
-DELETE  http://localhost:3003/api/users/6ae8ce67054cf0f875e3de8e
+DELETE  http://localhost:3001/api/users/6ae8ce67054cf0f875e3de8e
