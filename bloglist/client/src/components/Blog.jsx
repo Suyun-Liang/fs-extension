@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import blogService from "../services/blogs";
 import {
   Paper,
@@ -13,6 +13,7 @@ import {
 const Blog = ({ onToggleLike, currentUserId, onDeleteBlog }) => {
   const { id } = useParams();
   const [blog, setBlog] = useState(null);
+  const [hasError, setHasError] = useState(false);
   const userLikeBlog = blog?.likes?.includes(currentUserId);
   const canCurrentUserDeleteBlog = blog?.user?.id === currentUserId;
   const navigate = useNavigate();
@@ -27,6 +28,7 @@ const Blog = ({ onToggleLike, currentUserId, onDeleteBlog }) => {
         if (!ignore) setBlog(result);
       } catch (error) {
         console.error("Failed to fetch blog:", error);
+        if (!ignore) setHasError(true);
       }
     }
     fetchBlog();
@@ -49,6 +51,7 @@ const Blog = ({ onToggleLike, currentUserId, onDeleteBlog }) => {
     if (deleted) navigate("/");
   }
 
+  if (hasError) return <Navigate to="/not-found" replace />;
   if (!blog) return <CircularProgress aria-label="Loading…" />;
   return (
     <Paper sx={{ p: 3, maxWidth: 700 }}>

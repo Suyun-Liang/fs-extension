@@ -10,6 +10,7 @@ import Blog from "./components/Blog";
 import { Container } from "@mui/material";
 import NavBar from "./components/NavBar";
 import ErrorBoundary from "./components/ErrorBoundry";
+import NotFound from "./components/NotFound";
 
 function App() {
   const [blogs, setBlogs] = useState([]);
@@ -174,6 +175,7 @@ function App() {
                 </div>
               }
             />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Container>
       </ErrorBoundary>
