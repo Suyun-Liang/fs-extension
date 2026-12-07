@@ -5,18 +5,18 @@ import Notification from "./components/Notification";
 import LoginForm from "./components/LoginForm";
 import BlogForm from "./components/BlogForm";
 import Blogs from "./components/Blogs";
-import { Link, Route, Routes, useNavigate } from "react-router-dom";
+import { Route, Routes, useNavigate } from "react-router-dom";
 import Blog from "./components/Blog";
 import { Container } from "@mui/material";
 import NavBar from "./components/NavBar";
 import ErrorBoundary from "./components/ErrorBoundry";
 import NotFound from "./components/NotFound";
+import { useNotificationControls } from "./stores/notificationStore";
 
 function App() {
   const [blogs, setBlogs] = useState([]);
   const [user, setUser] = useState(null);
-  // type:"success"|"error"
-  const [notification, setNotification] = useState({ type: "", message: "" });
+  const { showSuccess, showError } = useNotificationControls();
   const sortedBlogs = [...blogs].sort(
     (a, b) => b.likes.length - a.likes.length,
   );
@@ -40,16 +40,6 @@ function App() {
     }
   }, []);
 
-  // clear notification
-  useEffect(() => {
-    if (!notification.message) return;
-    const timer = window.setTimeout(() => {
-      setNotification({ type: "", message: "" });
-    }, 2000);
-
-    return () => clearTimeout(timer);
-  }, [notification]);
-
   async function handleLogin({ username, password }) {
     try {
       const user = await loginService.login({ username, password });
@@ -60,10 +50,7 @@ function App() {
       navigate("/");
     } catch (error) {
       console.log(error.response);
-      setNotification({
-        type: "error",
-        message: error.response?.data?.error || "Login failed",
-      });
+      showError(error.response?.data?.error || "Login failed");
     }
   }
 
@@ -78,18 +65,12 @@ function App() {
     try {
       const newBlog = await blogService.create({ title, author, url });
       setBlogs((prevBlogs) => [...prevBlogs, newBlog]);
-      setNotification({
-        type: "success",
-        message: `A new blog: ${title} by ${author} added`,
-      });
+      showSuccess(`A new blog: ${title} by ${author} added`);
       navigate("/");
     } catch (error) {
       console.log(error);
       console.log(error.response);
-      setNotification({
-        type: "error",
-        message: error.response?.data?.error || "Create blog failed",
-      });
+      showError(error.response?.data?.error || "Create blog failed");
     }
   }
 
@@ -109,10 +90,7 @@ function App() {
       return updatedBlog;
     } catch (error) {
       console.log(error.response);
-      setNotification({
-        type: "error",
-        message: error.response?.data?.error || "update Like failed",
-      });
+      showError(error.response?.data?.error || "update Like failed");
     }
   }
 
@@ -123,10 +101,7 @@ function App() {
       return true;
     } catch (error) {
       console.log(error.response);
-      setNotification({
-        type: "error",
-        message: error.response?.data?.error || "delete blog failed",
-      });
+      showError(error.response?.data?.error || "delete blog failed");
       return false;
     }
   }
@@ -135,7 +110,7 @@ function App() {
     <div>
       <NavBar user={user} onLogout={handleLogout} />
       <ErrorBoundary>
-        <Notification notification={notification} />
+        <Notification />
         <Container disableGutters maxWidth="lg" sx={{ mt: 3 }}>
           <Routes>
             <Route

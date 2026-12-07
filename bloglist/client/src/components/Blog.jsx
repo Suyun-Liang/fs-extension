@@ -63,7 +63,7 @@ const Blog = ({ onToggleLike, currentUserId, onDeleteBlog }) => {
         <Typography variant="body2" color="textSecondary">
           Added by {blog.user?.name}
         </Typography>
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <Typography>{blog.likes.length} likes</Typography>
           {currentUserId && (
             <Button variant="outlined" onClick={handleLikeClick}>
