@@ -12,23 +12,37 @@ import NavBar from "./components/NavBar";
 import ErrorBoundary from "./components/ErrorBoundry";
 import NotFound from "./components/NotFound";
 import { useNotificationControls } from "./stores/notificationStore";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 function App() {
-  const [blogs, setBlogs] = useState([]);
   const [user, setUser] = useState(null);
   const { showSuccess, showError } = useNotificationControls();
-  const sortedBlogs = [...blogs].sort(
-    (a, b) => b.likes.length - a.likes.length,
-  );
   const navigate = useNavigate();
-  // get blogs
-  useEffect(() => {
-    async function fetchBlogs() {
-      const blogs = await blogService.getAll();
-      setBlogs(blogs);
-    }
-    fetchBlogs();
-  }, []);
+  const queryClient = useQueryClient();
+  const result = useQuery({
+    queryKey: ["blogs"],
+    queryFn: blogService.getAll,
+    select: (blogs) =>
+      [...blogs].sort((a, b) => b.likes.length - a.likes.length),
+  });
+
+  // add a blog
+  const createBlogMutation = useMutation({
+    mutationFn: blogService.create,
+    onSuccess: (newBlog) => {
+      queryClient.setQueryData(["blogs"], (oldBlogs = []) => [
+        ...oldBlogs,
+        newBlog,
+      ]);
+      showSuccess(`A new blog: ${newBlog.title} by ${newBlog.author} added`);
+      navigate("/");
+    },
+    onError: (error) => {
+      console.log(error);
+      console.log(error.response);
+      showError(error.response?.data?.error || "Create blog failed");
+    },
+  });
 
   // renew the login state
   useEffect(() => {
@@ -59,19 +73,6 @@ function App() {
     window.localStorage.removeItem("loggedBlogUser");
     blogService.setToken(null);
     navigate("/");
-  }
-
-  async function handleCreateBlog({ title, author, url }) {
-    try {
-      const newBlog = await blogService.create({ title, author, url });
-      setBlogs((prevBlogs) => [...prevBlogs, newBlog]);
-      showSuccess(`A new blog: ${title} by ${author} added`);
-      navigate("/");
-    } catch (error) {
-      console.log(error);
-      console.log(error.response);
-      showError(error.response?.data?.error || "Create blog failed");
-    }
   }
 
   async function handleToggleLike(blogId, userLikeBlog) {
@@ -106,6 +107,8 @@ function App() {
     }
   }
 
+  if (result.isPending) return <p>loading...</p>;
+  if (result.isError) return <p>Failed to load blogs.</p>;
   return (
     <div>
       <NavBar user={user} onLogout={handleLogout} />
@@ -118,7 +121,7 @@ function App() {
               element={
                 <div>
                   <h2>blogs</h2>
-                  <Blogs blogs={sortedBlogs} />
+                  <Blogs blogs={result?.data} />
                 </div>
               }
             />
@@ -146,7 +149,7 @@ function App() {
               element={
                 <div>
                   <h2>create new</h2>
-                  <BlogForm onCreateBlog={handleCreateBlog} />
+                  <BlogForm onCreateBlog={createBlogMutation.mutateAsync} />
                 </div>
               }
             />
