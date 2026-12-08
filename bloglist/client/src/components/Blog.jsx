@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import blogService from "../services/blogs";
 import {
   Paper,
@@ -9,50 +8,39 @@ import {
   Button,
   CircularProgress,
 } from "@mui/material";
+import { useQuery } from "@tanstack/react-query";
 
 const Blog = ({ onToggleLike, currentUserId, onDeleteBlog }) => {
   const { id } = useParams();
-  const [blog, setBlog] = useState(null);
-  const [hasError, setHasError] = useState(false);
+  const result = useQuery({
+    queryKey: ["blogs", id],
+    queryFn: () => blogService.getById(id),
+  });
+  const blog = result.data;
   const userLikeBlog = blog?.likes?.includes(currentUserId);
-  const canCurrentUserDeleteBlog = blog?.user?.id === currentUserId;
-  const navigate = useNavigate();
+  // user logged in && user is the creator of this blog
+  const canCurrentUserDeleteBlog =
+    !!currentUserId && blog?.user?.id === currentUserId;
 
-  useEffect(() => {
-    let ignore = false;
-    setBlog(null);
-    async function fetchBlog() {
-      try {
-        const result = await blogService.getById(id);
-        console.log("Fetched blog:", result);
-        if (!ignore) setBlog(result);
-      } catch (error) {
-        console.error("Failed to fetch blog:", error);
-        if (!ignore) setHasError(true);
-      }
-    }
-    fetchBlog();
-    return () => {
-      ignore = true;
-    };
-  }, [id]);
-
-  async function handleLikeClick() {
-    const updatedBlog = await onToggleLike(blog.id, userLikeBlog);
-    if (updatedBlog) setBlog(updatedBlog);
+  function handleLikeClick() {
+    onToggleLike(blog);
   }
 
-  async function handleDeleteClick() {
+  function handleDeleteClick() {
     const isConfirmed = window.confirm(
       `Remove blog ${blog.title} by ${blog.author}`,
     );
     if (!isConfirmed) return;
-    const deleted = await onDeleteBlog(blog.id);
-    if (deleted) navigate("/");
+    onDeleteBlog(blog.id);
   }
 
-  if (hasError) return <Navigate to="/not-found" replace />;
-  if (!blog) return <CircularProgress aria-label="Loading…" />;
+  if (result.isError) {
+    if (result.error.response?.status === 404) {
+      return <Navigate to="/not-found" replace />;
+    }
+    return <Typography color="error">Failed to load blog.</Typography>;
+  }
+  if (result.isPending) return <CircularProgress aria-label="Loading…" />;
   return (
     <Paper sx={{ p: 3, maxWidth: 700 }}>
       <Stack spacing={1.5}>

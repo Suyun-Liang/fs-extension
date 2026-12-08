@@ -43,6 +43,42 @@ function App() {
       showError(error.response?.data?.error || "Create blog failed");
     },
   });
+  //toggle like a blog
+  const toggleLikeMutation = useMutation({
+    mutationFn: (blog) => {
+      if (!user) throw new Error("Please log in first");
+      const userLikeBlog = blog?.likes?.includes(user.id);
+      return !userLikeBlog
+        ? blogService.likeBlog(blog.id)
+        : blogService.unlikeBlog(blog.id);
+    },
+    onSuccess: (updatedBlog) => {
+      queryClient.setQueryData(["blogs"], (oldBlogs = []) =>
+        oldBlogs.map((blog) =>
+          blog.id === updatedBlog.id ? updatedBlog : blog,
+        ),
+      );
+      queryClient.setQueryData(["blogs", updatedBlog.id], updatedBlog);
+    },
+    onError: (error) => {
+      console.log(error.response);
+      showError(error.response?.data?.error || "update Like failed");
+    },
+  });
+  //delete a blog
+  const deleteBlogMutation = useMutation({
+    mutationFn: blogService.deleteBlog,
+    onSuccess: (_, blogId) => {
+      queryClient.setQueryData(["blogs"], (oldBlogs = []) =>
+        oldBlogs.filter((blog) => blog.id !== blogId),
+      );
+      navigate("/");
+    },
+    onError: (error) => {
+      console.log(error.response);
+      showError(error.response?.data?.error || "delete blog failed");
+    },
+  });
 
   // renew the login state
   useEffect(() => {
@@ -73,38 +109,6 @@ function App() {
     window.localStorage.removeItem("loggedBlogUser");
     blogService.setToken(null);
     navigate("/");
-  }
-
-  async function handleToggleLike(blogId, userLikeBlog) {
-    try {
-      let updatedBlog;
-      if (!userLikeBlog) {
-        updatedBlog = await blogService.likeBlog(blogId);
-      } else {
-        updatedBlog = await blogService.unlikeBlog(blogId);
-      }
-      setBlogs((prevBlogs) =>
-        prevBlogs.map((blog) =>
-          blog.id === updatedBlog.id ? updatedBlog : blog,
-        ),
-      );
-      return updatedBlog;
-    } catch (error) {
-      console.log(error.response);
-      showError(error.response?.data?.error || "update Like failed");
-    }
-  }
-
-  async function handleDeleteBlog(blogId) {
-    try {
-      await blogService.deleteBlog(blogId);
-      setBlogs((prevBlogs) => prevBlogs.filter((blog) => blog.id !== blogId));
-      return true;
-    } catch (error) {
-      console.log(error.response);
-      showError(error.response?.data?.error || "delete blog failed");
-      return false;
-    }
   }
 
   if (result.isPending) return <p>loading...</p>;
@@ -138,9 +142,9 @@ function App() {
               path="/blogs/:id"
               element={
                 <Blog
-                  onToggleLike={handleToggleLike}
+                  onToggleLike={toggleLikeMutation.mutate}
                   currentUserId={user?.id}
-                  onDeleteBlog={handleDeleteBlog}
+                  onDeleteBlog={deleteBlogMutation.mutate}
                 />
               }
             />
