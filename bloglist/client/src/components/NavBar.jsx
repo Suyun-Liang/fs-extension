@@ -1,7 +1,9 @@
 import { AppBar, Button, Toolbar, Typography, Box } from "@mui/material";
 import { Link } from "react-router-dom";
+import useAuth from "../hooks/useAuth";
 
-function NavBar({ user, onLogout }) {
+function NavBar() {
+  const { user, logout } = useAuth();
   return (
     <AppBar position="static">
       <Toolbar>
@@ -39,7 +41,7 @@ function NavBar({ user, onLogout }) {
               <Button color="inherit" component={Link} to="/create">
                 new blog
               </Button>
-              <Button color="inherit" onClick={onLogout}>
+              <Button color="inherit" onClick={logout}>
                 log out
               </Button>
             </>

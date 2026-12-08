@@ -1,10 +1,12 @@
 import { Box, Button, TextField } from "@mui/material";
 import { useState } from "react";
+import useBlogs from "../hooks/useBlogs";
 
-function BlogForm({ onCreateBlog }) {
+function BlogForm() {
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [url, setUrl] = useState("");
+  const { createBlog } = useBlogs();
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -12,7 +14,7 @@ function BlogForm({ onCreateBlog }) {
       window.alert("title and url must be provided");
       return;
     }
-    await onCreateBlog({ title, author, url });
+    await createBlog({ title, author, url });
     setTitle("");
     setAuthor("");
     setUrl("");

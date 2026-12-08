@@ -1,5 +1,10 @@
 import { Link } from "react-router-dom";
-function Blogs({ blogs }) {
+import useBlogs from "../hooks/useBlogs";
+function Blogs() {
+  const { blogs, isPending, isError } = useBlogs();
+
+  if (isPending) return <p>loading...</p>;
+  if (isError) return <p>Failed to load blogs.</p>;
   return (
     <ul>
       {blogs.map((blog) => (

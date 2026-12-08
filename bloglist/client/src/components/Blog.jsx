@@ -9,9 +9,14 @@ import {
   CircularProgress,
 } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
+import { useUser } from "../hooks/useContexts";
+import useBlogs from "../hooks/useBlogs";
 
-const Blog = ({ onToggleLike, currentUserId, onDeleteBlog }) => {
+const Blog = () => {
   const { id } = useParams();
+  const user = useUser();
+  const { toggleLike, deleteBlog } = useBlogs();
+  const currentUserId = user?.id;
   const result = useQuery({
     queryKey: ["blogs", id],
     queryFn: () => blogService.getById(id),
@@ -23,7 +28,7 @@ const Blog = ({ onToggleLike, currentUserId, onDeleteBlog }) => {
     !!currentUserId && blog?.user?.id === currentUserId;
 
   function handleLikeClick() {
-    onToggleLike(blog);
+    toggleLike(blog);
   }
 
   function handleDeleteClick() {
@@ -31,7 +36,7 @@ const Blog = ({ onToggleLike, currentUserId, onDeleteBlog }) => {
       `Remove blog ${blog.title} by ${blog.author}`,
     );
     if (!isConfirmed) return;
-    onDeleteBlog(blog.id);
+    deleteBlog(blog.id);
   }
 
   if (result.isError) {
