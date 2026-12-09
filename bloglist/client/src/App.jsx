@@ -1,13 +1,14 @@
 import Notification from "./components/Notification";
-import LoginForm from "./components/LoginForm";
-import BlogForm from "./components/BlogForm";
-import Blogs from "./components/Blogs";
 import { Route, Routes } from "react-router-dom";
 import Blog from "./components/Blog";
 import { Container } from "@mui/material";
 import NavBar from "./components/NavBar";
 import ErrorBoundary from "./components/ErrorBoundry";
 import NotFound from "./components/NotFound";
+import Home from "./pages/Home";
+import LogIn from "./pages/Login";
+import CreateBlog from "./pages/CreateBlog";
+import Users from "./pages/Users";
 
 function App() {
   return (
@@ -17,34 +18,11 @@ function App() {
         <Notification />
         <Container disableGutters maxWidth="lg" sx={{ mt: 3 }}>
           <Routes>
-            <Route
-              path="/"
-              element={
-                <div>
-                  <h2>blogs</h2>
-                  <Blogs />
-                </div>
-              }
-            />
-            <Route
-              path="/login"
-              element={
-                <div>
-                  <h2>Log in to application</h2>
-                  <LoginForm />
-                </div>
-              }
-            />
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<LogIn />} />
             <Route path="/blogs/:id" element={<Blog />} />
-            <Route
-              path="/create"
-              element={
-                <div>
-                  <h2>create new</h2>
-                  <BlogForm />
-                </div>
-              }
-            />
+            <Route path="/create" element={<CreateBlog />} />
+            <Route path="/users" element={<Users />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Container>
