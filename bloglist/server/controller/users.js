@@ -15,6 +15,19 @@ userRouter.get("/", async (request, response) => {
   }
 });
 
+userRouter.get("/:id", async (request, response) => {
+  const user = await User.findById(request.params.id).populate("blogs", {
+    url: 1,
+    title: 1,
+    author: 1,
+  });
+  if (user) {
+    response.json(user);
+  } else {
+    response.status(404).end();
+  }
+});
+
 userRouter.post("/", async (request, response) => {
   const { username, name, password } = request.body;
   if (!password || password.length < 3) {

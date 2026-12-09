@@ -1,0 +1,1 @@
+GET  http://localhost:3001/api/users/6b158dd1fc4f4ff4792ab2b4

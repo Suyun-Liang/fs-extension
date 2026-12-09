@@ -7,4 +7,9 @@ async function getAll() {
   return res.data;
 }
 
-export default { getAll };
+async function getById(id) {
+  const res = await axios.get(`${baseUrl}/${id}`);
+  return res.data;
+}
+
+export default { getAll, getById };

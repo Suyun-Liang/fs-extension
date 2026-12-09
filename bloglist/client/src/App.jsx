@@ -9,6 +9,7 @@ import Home from "./pages/Home";
 import LogIn from "./pages/Login";
 import CreateBlog from "./pages/CreateBlog";
 import Users from "./pages/Users";
+import User from "./components/User";
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
             <Route path="/blogs/:id" element={<Blog />} />
             <Route path="/create" element={<CreateBlog />} />
             <Route path="/users" element={<Users />} />
+            <Route path="/users/:id" element={<User />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Container>

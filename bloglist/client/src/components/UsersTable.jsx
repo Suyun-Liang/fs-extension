@@ -9,6 +9,7 @@ import {
   TableCell,
   CircularProgress,
 } from "@mui/material";
+import { Link } from "react-router-dom";
 
 function UsersTable() {
   const result = useQuery({ queryKey: ["users"], queryFn: userService.getAll });
@@ -26,7 +27,9 @@ function UsersTable() {
         <TableBody>
           {result.data.map((user) => (
             <TableRow key={user.id}>
-              <TableCell>{user.name}</TableCell>
+              <TableCell>
+                <Link to={`/users/${user.id}`}>{user.name}</Link>
+              </TableCell>
               <TableCell>{user.username}</TableCell>
               <TableCell>{user.blogs.length}</TableCell>
             </TableRow>
