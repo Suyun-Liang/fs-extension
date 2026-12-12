@@ -33,6 +33,7 @@ beforeEach(async () => {
   const blogs = testHelper.initialBlogs.map((blog) => ({
     ...blog,
     user: user._id,
+    comments: [],
   }));
   const savedBlogs = await Blog.insertMany(blogs);
 
@@ -455,6 +456,61 @@ describe("DELETE /api/blogs/:id/likes/me", () => {
       .delete(`/api/blogs/${blogToLike.id}/likes/me`)
       .expect(401)
       .expect("Content-Type", /application\/json/);
+  });
+});
+
+describe("POST /api/blogs/:id/comments", () => {
+  test("adds a valid comment", async () => {
+    const blogsAtStart = await testHelper.blogsInDB();
+    const blogToComment = blogsAtStart[0];
+    const newComment = { comment: "for test" };
+    await api
+      .post(`/api/blogs/${blogToComment.id}/comments`)
+      .set("Authorization", `Bearer ${token}`)
+      .send(newComment)
+      .expect(201);
+    const blogsAtEnd = await testHelper.blogsInDB();
+    const updatedBlog = blogsAtEnd.find((blog) => blog.id === blogToComment.id);
+    assert.deepStrictEqual(
+      updatedBlog.comments,
+      blogToComment.comments.concat(newComment.comment),
+    );
+  });
+  test("returns 400 when a comment shorter than 3 characters ", async () => {
+    const blogsAtStart = await testHelper.blogsInDB();
+    const blogToComment = blogsAtStart[0];
+    const newComment = { comment: "fo" };
+    await api
+      .post(`/api/blogs/${blogToComment.id}/comments`)
+      .set("Authorization", `Bearer ${token}`)
+      .send(newComment)
+      .expect(400);
+    const blogsAtEnd = await testHelper.blogsInDB();
+    const updatedBlog = blogsAtEnd.find((blog) => blog.id === blogToComment.id);
+    assert.deepStrictEqual(updatedBlog.comments, blogToComment.comments);
+  });
+  test("returns 404 for a non-existent blog", async () => {
+    const nonExistingId = await testHelper.nonExistingId();
+    const blogsAtStart = await testHelper.blogsInDB();
+    const newComment = { comment: "for test" };
+    await api
+      .post(`/api/blogs/${nonExistingId}/comments`)
+      .set("Authorization", `Bearer ${token}`)
+      .send(newComment)
+      .expect(404);
+    const blogsAtEnd = await testHelper.blogsInDB();
+    assert.deepStrictEqual(blogsAtEnd, blogsAtStart);
+  });
+  test("returns 401 for an unauthenticated comment requests", async () => {
+    const blogsAtStart = await testHelper.blogsInDB();
+    const blogToComment = blogsAtStart[0];
+    const newComment = { comment: "for test" };
+    await api
+      .post(`/api/blogs/${blogToComment.id}/comments`)
+      .send(newComment)
+      .expect(401);
+    const blogsAtEnd = await testHelper.blogsInDB();
+    assert.deepStrictEqual(blogsAtEnd, blogsAtStart);
   });
 });
 
