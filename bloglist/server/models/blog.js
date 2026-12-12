@@ -6,6 +6,7 @@ const blogSchema = mongoose.Schema({
   url: { type: String, required: true },
   likes: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   user: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+  comments: [{ type: String, minLength: 3 }],
 });
 
 blogSchema.set("toJSON", {
