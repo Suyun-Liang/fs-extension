@@ -11,6 +11,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useUser } from "../hooks/useContexts";
 import useBlogs from "../hooks/useBlogs";
+import Comments from "./Comments";
 
 const Blog = () => {
   const { id } = useParams();
@@ -74,6 +75,7 @@ const Blog = () => {
             </Button>
           )}
         </Stack>
+        {blog.comments.length > 0 && <Comments comments={blog.comments} />}
       </Stack>
     </Paper>
   );
