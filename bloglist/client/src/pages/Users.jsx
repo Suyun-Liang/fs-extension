@@ -1,11 +1,12 @@
+import { Typography } from "@mui/material";
 import UsersTable from "../components/UsersTable";
 
 function Users() {
   return (
-    <div>
-      <h2>Users</h2>
+    <>
+      <Typography variant="h4">Users</Typography>
       <UsersTable />
-    </div>
+    </>
   );
 }
 

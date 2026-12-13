@@ -1,11 +1,12 @@
 import LoginForm from "../components/LoginForm";
+import { Typography } from "@mui/material";
 
 function LogIn() {
   return (
-    <div>
-      <h2>Log in to application</h2>
+    <>
+      <Typography variant="h4">Log in to application</Typography>
       <LoginForm />
-    </div>
+    </>
   );
 }
 

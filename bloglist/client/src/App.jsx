@@ -5,8 +5,8 @@ import { Container } from "@mui/material";
 import NavBar from "./components/NavBar";
 import ErrorBoundary from "./components/ErrorBoundry";
 import NotFound from "./components/NotFound";
-import Home from "./pages/Home";
-import LogIn from "./pages/Login";
+import Blogs from "./pages/Blogs";
+import LogIn from "./pages/LogIn";
 import CreateBlog from "./pages/CreateBlog";
 import Users from "./pages/Users";
 import User from "./components/User";
@@ -17,9 +17,9 @@ function App() {
       <NavBar />
       <ErrorBoundary>
         <Notification />
-        <Container disableGutters maxWidth="lg" sx={{ mt: 3 }}>
+        <Container disableGutters maxWidth="md" sx={{ mt: 3 }}>
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Blogs />} />
             <Route path="/login" element={<LogIn />} />
             <Route path="/blogs/:id" element={<Blog />} />
             <Route path="/create" element={<CreateBlog />} />

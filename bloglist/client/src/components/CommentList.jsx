@@ -2,7 +2,7 @@ import { List, ListItem, Typography, Stack } from "@mui/material";
 import CommentForm from "./CommentForm";
 import { useUser } from "../hooks/useContexts";
 
-function Comments({ comments }) {
+function CommentList({ comments }) {
   const user = useUser();
 
   return (
@@ -22,4 +22,4 @@ function Comments({ comments }) {
   );
 }
 
-export default Comments;
+export default CommentList;
