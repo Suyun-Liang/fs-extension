@@ -1,17 +1,24 @@
-import { List, ListItem, Typography } from "@mui/material";
+import { List, ListItem, Typography, Stack } from "@mui/material";
+import CommentForm from "./CommentForm";
+import { useUser } from "../hooks/useContexts";
 
 function Comments({ comments }) {
+  const user = useUser();
+
   return (
-    <div>
+    <Stack spacing={0.5}>
       <Typography variant="body1">comments</Typography>
-      <List sx={{ listStyle: "disc", pl: 4 }}>
-        {comments.map((comment, i) => (
-          <ListItem sx={{ display: "list-item", padding: 0 }} key={i}>
-            {comment}
-          </ListItem>
-        ))}
-      </List>
-    </div>
+      {user?.id && <CommentForm />}
+      {comments.length > 0 && (
+        <List sx={{ listStyle: "disc", pl: 4 }}>
+          {comments.map((comment, i) => (
+            <ListItem sx={{ display: "list-item", padding: 0 }} key={i}>
+              {comment}
+            </ListItem>
+          ))}
+        </List>
+      )}
+    </Stack>
   );
 }
 

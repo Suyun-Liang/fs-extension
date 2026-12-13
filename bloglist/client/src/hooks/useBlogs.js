@@ -45,12 +45,12 @@ export default function useBlogs() {
         : blogService.unlikeBlog(blog.id);
     },
     onSuccess: (updatedBlog) => {
+      queryClient.setQueryData(["blogs", updatedBlog.id], updatedBlog);
       queryClient.setQueryData(["blogs"], (oldBlogs = []) =>
         oldBlogs.map((blog) =>
           blog.id === updatedBlog.id ? updatedBlog : blog,
         ),
       );
-      queryClient.setQueryData(["blogs", updatedBlog.id], updatedBlog);
     },
     onError: (error) => {
       console.log(error);
@@ -73,6 +73,23 @@ export default function useBlogs() {
       showError(error.response?.data?.error || "delete blog failed");
     },
   });
+  // add a comment
+  const addCommentMutation = useMutation({
+    mutationFn: ({ blogId, text }) => blogService.addComment(blogId, { text }),
+    onSuccess: (updatedBlog) => {
+      queryClient.setQueryData(["blogs", updatedBlog.id], updatedBlog);
+      queryClient.setQueryData(["blogs"], (oldBlogs = []) =>
+        oldBlogs.map((blog) =>
+          blog.id === updatedBlog.id ? updatedBlog : blog,
+        ),
+      );
+    },
+    onError: (error) => {
+      console.log(error);
+      console.log(error.response);
+      showError(error.response?.data?.error || "Failed to add comment");
+    },
+  });
 
   return {
     blogs: result?.data,
@@ -81,5 +98,6 @@ export default function useBlogs() {
     createBlog: createBlogMutation.mutateAsync,
     deleteBlog: deleteBlogMutation.mutate,
     toggleLike: toggleLikeMutation.mutate,
+    addComment: addCommentMutation.mutateAsync,
   };
 }

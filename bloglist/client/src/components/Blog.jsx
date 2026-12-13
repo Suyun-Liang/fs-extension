@@ -75,7 +75,7 @@ const Blog = () => {
             </Button>
           )}
         </Stack>
-        {blog.comments.length > 0 && <Comments comments={blog.comments} />}
+        <Comments comments={blog.comments} />
       </Stack>
     </Paper>
   );

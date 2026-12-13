@@ -61,6 +61,18 @@ async function deleteBlog(blogId) {
   return response;
 }
 
+async function addComment(blogId, comment) {
+  const config = {
+    headers: { Authorization: token },
+  };
+  const response = await axios.post(
+    `${baseUrl}/${blogId}/comments`,
+    comment,
+    config,
+  );
+  return response.data;
+}
+
 export default {
   getAll,
   getById,
@@ -70,4 +82,5 @@ export default {
   likeBlog,
   unlikeBlog,
   deleteBlog,
+  addComment,
 };

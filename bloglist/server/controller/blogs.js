@@ -150,16 +150,15 @@ blogRouter.post(
   "/:id/comments",
   middleware.userExtractor,
   async (request, response) => {
-    const { comment } = request.body;
-    if (typeof comment !== "string") {
+    const { text } = request.body;
+    if (typeof text !== "string") {
       return response.status(400).json({
         error: "Comment must be a string",
       });
     }
-
     const blog = await Blog.findById(request.params.id);
     if (!blog) return response.status(404).json({ error: "Blog not found" });
-    blog.comments.push(comment.trim());
+    blog.comments.push(text.trim());
     // console.log(blog.$getChanges());
     const result = await blog.save();
     await result.populate("user", { username: 1, name: 1 });

@@ -3,4 +3,4 @@ POST http://localhost:3001/api/blogs/6b158dfffc4f4ff4792ab2b5/comments
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMTU4ZGQxZmM0ZjRmZjQ3OTJhYjJiNCIsInVzZXJuYW1lIjoiSmltIiwiaWF0IjoxNzk3MTExNDI1LCJleHAiOjE3OTcxMTUwMjV9.wDONaDLDEnsy8yOSELi7xmoq3D1lc-qQWvvBpqHt9bU
 
-{    "comment":"good to read"}
+{    "text":"good to read"}

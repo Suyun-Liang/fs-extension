@@ -463,7 +463,7 @@ describe("POST /api/blogs/:id/comments", () => {
   test("adds a valid comment", async () => {
     const blogsAtStart = await testHelper.blogsInDB();
     const blogToComment = blogsAtStart[0];
-    const newComment = { comment: "for test" };
+    const newComment = { text: "for test" };
     await api
       .post(`/api/blogs/${blogToComment.id}/comments`)
       .set("Authorization", `Bearer ${token}`)
@@ -473,13 +473,13 @@ describe("POST /api/blogs/:id/comments", () => {
     const updatedBlog = blogsAtEnd.find((blog) => blog.id === blogToComment.id);
     assert.deepStrictEqual(
       updatedBlog.comments,
-      blogToComment.comments.concat(newComment.comment),
+      blogToComment.comments.concat(newComment.text),
     );
   });
   test("returns 400 when a comment shorter than 3 characters ", async () => {
     const blogsAtStart = await testHelper.blogsInDB();
     const blogToComment = blogsAtStart[0];
-    const newComment = { comment: "fo" };
+    const newComment = { text: "fo" };
     await api
       .post(`/api/blogs/${blogToComment.id}/comments`)
       .set("Authorization", `Bearer ${token}`)
@@ -492,7 +492,7 @@ describe("POST /api/blogs/:id/comments", () => {
   test("returns 404 for a non-existent blog", async () => {
     const nonExistingId = await testHelper.nonExistingId();
     const blogsAtStart = await testHelper.blogsInDB();
-    const newComment = { comment: "for test" };
+    const newComment = { text: "for test" };
     await api
       .post(`/api/blogs/${nonExistingId}/comments`)
       .set("Authorization", `Bearer ${token}`)
@@ -504,7 +504,7 @@ describe("POST /api/blogs/:id/comments", () => {
   test("returns 401 for an unauthenticated comment requests", async () => {
     const blogsAtStart = await testHelper.blogsInDB();
     const blogToComment = blogsAtStart[0];
-    const newComment = { comment: "for test" };
+    const newComment = { text: "for test" };
     await api
       .post(`/api/blogs/${blogToComment.id}/comments`)
       .send(newComment)
