@@ -19,7 +19,14 @@ function BlogPreview({ blog }) {
   return (
     <Box component="article">
       <Typography variant="h5" sx={{ fontWeight: 600 }}>
-        {blog.title}
+        <Link
+          component={RouterLink}
+          to={`/blogs/${blog.id}`}
+          color="inherit"
+          underline="hover"
+        >
+          {blog.title}
+        </Link>
       </Typography>
       <Typography color="textSecondary" variant="body2">
         By {blog.author} · {blog.likes.length} likes

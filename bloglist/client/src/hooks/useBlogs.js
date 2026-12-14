@@ -45,7 +45,6 @@ export default function useBlogs() {
         : blogService.unlikeBlog(blog.id);
     },
     onSuccess: (updatedBlog) => {
-      queryClient.setQueryData(["blogs", updatedBlog.id], updatedBlog);
       queryClient.setQueryData(["blogs"], (oldBlogs = []) =>
         oldBlogs.map((blog) =>
           blog.id === updatedBlog.id ? updatedBlog : blog,
@@ -66,7 +65,6 @@ export default function useBlogs() {
         oldBlogs.filter((blog) => blog.id !== blogId),
       );
       navigate("/");
-      queryClient.removeQueries({ queryKey: ["blogs", blogId], exact: true });
     },
     onError: (error) => {
       console.log(error.response);
@@ -77,7 +75,6 @@ export default function useBlogs() {
   const addCommentMutation = useMutation({
     mutationFn: ({ blogId, text }) => blogService.addComment(blogId, { text }),
     onSuccess: (updatedBlog) => {
-      queryClient.setQueryData(["blogs", updatedBlog.id], updatedBlog);
       queryClient.setQueryData(["blogs"], (oldBlogs = []) =>
         oldBlogs.map((blog) =>
           blog.id === updatedBlog.id ? updatedBlog : blog,

@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import loginService from "../services/login";
 import { useNotificationControls } from "../stores/notificationStore";
 import { useNavigate } from "react-router-dom";
+import persistentUserService from "../services/persistentUser";
 
 export default function useAuth() {
   const user = useUser();
@@ -30,14 +31,14 @@ export default function useAuth() {
   }
 
   function setAuthState(user) {
-    window.localStorage.setItem("loggedBlogUser", JSON.stringify(user));
+    persistentUserService.saveUser(user);
     blogService.setToken(user.token);
     dispatch({ type: "login", payload: user });
   }
 
   function clearAuthState() {
+    persistentUserService.removeUser();
     dispatch({ type: "logout" });
-    window.localStorage.removeItem("loggedBlogUser");
     blogService.setToken(null);
   }
 

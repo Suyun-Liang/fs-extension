@@ -15,6 +15,9 @@ mongoose
   .connect(config.MONGODB_URI, { family: 4 })
   .then(() => {
     logger.info("connected to db");
+    console.log("NODE_ENV:", process.env.NODE_ENV);
+    console.log("Database host:", mongoose.connection.host);
+    console.log("Database name:", mongoose.connection.name);
   })
   .catch((error) => {
     logger.error("error connecting to MongoDB:", error);

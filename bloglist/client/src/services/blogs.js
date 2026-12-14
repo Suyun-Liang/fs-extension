@@ -12,6 +12,7 @@ function setToken(newToken) {
 
 async function getAll() {
   const response = await axios.get(baseUrl);
+  console.log("Fetched blogs:", response.data);
   return response.data;
 }
 async function getById(id) {

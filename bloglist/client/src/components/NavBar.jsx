@@ -45,7 +45,7 @@ function NavBar() {
                 new blog
               </Button>
               <Button color="inherit" onClick={logout}>
-                log out
+                logout
               </Button>
             </>
           )}

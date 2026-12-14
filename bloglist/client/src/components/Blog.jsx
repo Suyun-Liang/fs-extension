@@ -16,13 +16,9 @@ import CommentList from "./CommentList";
 const Blog = () => {
   const { id } = useParams();
   const user = useUser();
-  const { toggleLike, deleteBlog } = useBlogs();
+  const { blogs, isPending, isError, toggleLike, deleteBlog } = useBlogs();
   const currentUserId = user?.id;
-  const result = useQuery({
-    queryKey: ["blogs", id],
-    queryFn: () => blogService.getById(id),
-  });
-  const blog = result.data;
+  const blog = blogs?.find((blog) => blog.id === id);
   const userLikeBlog = blog?.likes?.includes(currentUserId);
   // user logged in && user is the creator of this blog
   const canCurrentUserDeleteBlog =
@@ -40,13 +36,15 @@ const Blog = () => {
     deleteBlog(blog.id);
   }
 
-  if (result.isError) {
-    if (result.error.response?.status === 404) {
-      return <Navigate to="/not-found" replace />;
-    }
+  if (isPending) return <CircularProgress aria-label="Loading…" />;
+  if (isError) {
     return <Typography color="error">Failed to load blog.</Typography>;
   }
-  if (result.isPending) return <CircularProgress aria-label="Loading…" />;
+  if (!blog) {
+    <Navigate to="/not-found" replace />;
+  }
+  if (!blog.user) throw new Error("Blog creator is missing");
+
   return (
     <Paper sx={{ p: 3, maxWidth: 700 }}>
       <Stack spacing={1.5}>
